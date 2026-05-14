@@ -1,1 +1,736 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <meta name="description" content="map of myanmar,map of yangon,wall map of yangon,vinyl wall map of yangon,pdf map"/>
+  <meta property="og:title" content="Dpsmap"/>
+  <meta property="og:description" content="map of myanmar,map of yangon,wall map of yangon,vinyl wall map of yangon,pdf map"/>
+  <meta property="og:image" content="https://dpsmap.com/assets/favicon/favicon-512x512.png"/>
+  <meta property="og:type" content="website"/>
+  <meta name="twitter:card" content="summary_large_image"/>
+  <title>Dpsmap</title>
+  <link rel="icon" href="https://dpsmap.com/assets/favicon/favicon-512x512.png"/>
+  <style>
+    *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+    :root {
+      --blue:  #0057a8;
+      --dblue: #003d7a;
+      --red:   #cc0000;
+      --gold:  #f5a623;
+      --gray:  #555;
+      --lgray: #f4f4f4;
+      --bdr:   #ddd;
+      --white: #fff;
+      --text:  #333;
+    }
+    body { font-family: Arial, Helvetica, sans-serif; font-size:14px; color:var(--text); background:#fff; }
+    a { color:var(--blue); text-decoration:none; }
+    a:hover { text-decoration:underline; color:var(--red); }
+    img { max-width:100%; }
+
+    /* TOP BAR */
+    .topbar {
+      background:#1a1a2e; color:#ccc; font-size:12px;
+      display:flex; align-items:center; justify-content:space-between;
+      padding:0 16px; height:34px; gap:12px;
+    }
+    .topbar-left { display:flex; align-items:center; gap:20px; }
+    .topbar-left a { color:#ccc; display:flex; align-items:center; gap:4px; }
+    .topbar-left a:hover { color:#fff; text-decoration:none; }
+    .topbar-right { display:flex; align-items:center; gap:14px; }
+    .topbar-right a { color:#aac; font-size:12px; font-weight:700; }
+    .topbar-right a:hover { color:#fff; text-decoration:none; }
+    .lang-btn {
+      display:flex; align-items:center; gap:5px;
+      cursor:pointer; color:#ccc; font-size:12px; user-select:none;
+    }
+    .lang-btn img { height:14px; }
+
+    /* NAVBAR */
+    .navbar {
+      background:var(--blue);
+      position:sticky; top:0; z-index:999;
+      box-shadow:0 2px 6px rgba(0,0,0,.35);
+    }
+    .nav-inner {
+      display:flex; align-items:stretch;
+      max-width:1400px; margin:0 auto;
+    }
+    .nav-logo {
+      display:flex; align-items:center; gap:9px;
+      padding:5px 18px 5px 14px;
+      border-right:1px solid rgba(255,255,255,.18);
+      text-decoration:none !important;
+      flex-shrink:0;
+    }
+    .nav-logo img { height:38px; width:38px; }
+    .nav-logo-text { color:#fff; line-height:1.2; }
+    .nav-logo-text .t1 { font-size:13px; font-weight:700; }
+    .nav-logo-text .t2 { font-size:10px; opacity:.85; }
+    .nav-links { display:flex; list-style:none; flex:1; }
+    .nav-links > li { position:relative; }
+    .nav-links > li > a,
+    .nav-links > li > .navspan {
+      display:flex; align-items:center; gap:3px;
+      height:100%; padding:0 13px;
+      color:#fff; font-size:13px; font-weight:600;
+      white-space:nowrap; cursor:pointer;
+      transition:background .15s;
+      user-select:none;
+    }
+    .nav-links > li > a:hover,
+    .nav-links > li:hover > .navspan,
+    .nav-links > li:hover > a { background:rgba(255,255,255,.18); text-decoration:none; }
+    .navspan::after { content:'▾'; font-size:9px; margin-left:2px; opacity:.8; }
+    .dropdown {
+      display:none; position:absolute; top:100%; left:0;
+      background:#fff; border:1px solid var(--bdr);
+      border-top:3px solid var(--blue);
+      min-width:210px; box-shadow:0 4px 14px rgba(0,0,0,.18);
+      z-index:1000;
+    }
+    .dropdown.wide { min-width:440px; column-count:2; column-gap:0; }
+    .nav-links > li:hover .dropdown { display:block; }
+    .dropdown a {
+      display:block; padding:7px 14px;
+      font-size:13px; color:var(--text);
+      border-bottom:1px solid #f2f2f2;
+      white-space:nowrap; break-inside:avoid;
+    }
+    .dropdown a:hover { background:#e8f0fb; color:var(--blue); text-decoration:none; }
+    .nav-order { display:flex; align-items:center; padding:0 6px; margin-left:auto; flex-shrink:0; }
+    .nav-order a {
+      background:var(--gold); color:#000 !important;
+      font-weight:700; font-size:12px;
+      padding:7px 14px; border-radius:3px;
+      white-space:nowrap; transition:background .15s;
+    }
+    .nav-order a:hover { background:#e09010; text-decoration:none; }
+
+    /* BREADCRUMB */
+    .breadcrumb {
+      background:var(--lgray); border-bottom:1px solid var(--bdr);
+      padding:6px 20px; font-size:12px; color:#888;
+      max-width:1400px; margin:0 auto;
+    }
+    .breadcrumb a { color:var(--blue); }
+    .breadcrumb span { margin:0 4px; }
+
+    /* HERO */
+    .hero-banner {
+      background:linear-gradient(135deg,#003d7a 0%,#0057a8 45%,#1a7abf 100%);
+      color:#fff; text-align:center;
+      padding:44px 20px 36px; position:relative; overflow:hidden;
+    }
+    .hero-banner::before {
+      content:''; position:absolute; inset:0;
+      background:radial-gradient(ellipse 55% 75% at 20% 50%,rgba(255,255,255,.06),transparent),
+                 radial-gradient(ellipse 40% 55% at 80% 50%,rgba(0,0,0,.18),transparent);
+    }
+    .hero-banner h1 { font-size:30px; font-weight:700; margin-bottom:8px; position:relative; }
+    .hero-banner h1 span { color:var(--gold); }
+    .hero-banner > p {
+      font-size:14px; opacity:.9; max-width:580px;
+      margin:0 auto 22px; position:relative; line-height:1.6;
+    }
+    .hero-btns { display:flex; gap:10px; justify-content:center; flex-wrap:wrap; position:relative; }
+    .btn { display:inline-block; padding:9px 22px; border-radius:4px; font-size:14px; font-weight:700; transition:all .2s; cursor:pointer; }
+    .btn-gold { background:var(--gold); color:#000; }
+    .btn-gold:hover { background:#e09010; text-decoration:none; }
+    .btn-white { background:#fff; color:var(--blue); border:2px solid #fff; }
+    .btn-white:hover { background:rgba(255,255,255,.85); text-decoration:none; }
+    .hero-map-img { margin:26px auto 0; max-width:680px; position:relative; }
+    .hero-map-img img {
+      width:100%; border:3px solid rgba(255,255,255,.28);
+      box-shadow:0 8px 30px rgba(0,0,0,.45);
+    }
+
+    /* LAYOUT */
+    .page-body {
+      display:grid; grid-template-columns:1fr 270px; gap:18px;
+      max-width:1400px; margin:0 auto; padding:18px 16px 32px;
+    }
+
+    /* SECTION HEADINGS */
+    .sec-h2 {
+      font-size:19px; font-weight:700; color:var(--dblue);
+      border-left:4px solid var(--blue); padding-left:10px;
+      margin:26px 0 12px;
+    }
+    .sec-h3 { font-size:15px; font-weight:700; color:var(--blue); margin:18px 0 9px; }
+
+    /* INFO BOX */
+    .info-block {
+      background:#f9f9f9; border:1px solid var(--bdr);
+      border-radius:4px; padding:14px 18px;
+      margin:14px 0; font-size:14px; line-height:1.75; color:#444;
+    }
+
+    /* PROMO */
+    .promo-box {
+      border:2px solid var(--gold); border-radius:5px;
+      padding:14px; margin:18px 0; background:#fffbf0;
+      display:flex; gap:14px; align-items:flex-start;
+    }
+    .promo-box img { width:115px; flex-shrink:0; border:1px solid #ddd; }
+    .promo-box h3 { font-size:15px; color:var(--dblue); margin-bottom:5px; }
+    .promo-box p  { font-size:13px; line-height:1.6; color:#555; margin-bottom:5px; }
+    .price-tag { display:inline-block; background:var(--red); color:#fff; padding:2px 9px; border-radius:3px; font-weight:700; font-size:13px; margin-right:5px; }
+    .price-old { text-decoration:line-through; color:#999; font-size:12px; }
+
+    /* DOWNLOAD BOX */
+    .dl-box {
+      background:#e8f0fb; border:1px solid #bdd0f0;
+      border-radius:4px; padding:14px 18px; margin:14px 0;
+    }
+    .dl-box h3 { font-size:15px; color:var(--dblue); margin-bottom:8px; }
+    .dl-box ol { padding-left:18px; }
+    .dl-box li { margin-bottom:5px; font-size:13px; line-height:1.65; }
+    .dl-btn {
+      display:inline-block; background:var(--blue); color:#fff !important;
+      padding:8px 20px; border-radius:4px; font-weight:700;
+      margin-top:10px; font-size:13px; transition:background .2s;
+    }
+    .dl-btn:hover { background:var(--dblue); text-decoration:none !important; }
+
+    /* TOWNSHIP GRID */
+    .township-grid {
+      display:grid; grid-template-columns:repeat(3,1fr);
+      gap:5px 14px; margin:10px 0;
+    }
+    .township-grid a { font-size:13px; padding:4px 0; display:block; border-bottom:1px dotted #e0e0e0; }
+
+    /* PHOTO GRID */
+    .photo-grid {
+      display:grid; grid-template-columns:repeat(auto-fill,minmax(115px,1fr));
+      gap:7px; margin:14px 0;
+    }
+    .photo-grid-item { text-align:center; }
+    .photo-grid-item img { width:100%; height:88px; object-fit:cover; border:1px solid var(--bdr); border-radius:3px; }
+    .photo-grid-item span { display:block; font-size:11px; margin-top:3px; color:#555; }
+
+    /* SIDEBAR */
+    .sb-widget { border:1px solid var(--bdr); border-radius:4px; margin-bottom:14px; overflow:hidden; }
+    .sb-title { background:var(--blue); color:#fff; font-size:13px; font-weight:700; padding:7px 12px; }
+    .sb-body { padding:9px 12px; background:#fff; }
+    .sb-links { list-style:none; }
+    .sb-links li { border-bottom:1px solid #f0f0f0; }
+    .sb-links li:last-child { border-bottom:none; }
+    .sb-links a { display:block; padding:5px 4px; font-size:13px; color:var(--text); transition:color .15s; }
+    .sb-links a:hover { color:var(--blue); text-decoration:none; padding-left:7px; }
+    .sb-links a::before { content:'› '; color:var(--blue); }
+    .sb-banner { text-align:center; margin-bottom:14px; }
+    .sb-banner img { width:100%; border:1px solid var(--bdr); }
+    .contact-info p { font-size:13px; line-height:1.8; color:#555; margin-bottom:4px; }
+    .contact-info a { color:var(--blue); }
+    .social-row { display:flex; gap:8px; margin-top:9px; }
+    .social-row a {
+      display:flex; align-items:center; justify-content:center;
+      width:30px; height:30px; border-radius:50%;
+      color:#fff; font-size:13px; font-weight:700; transition:opacity .2s;
+    }
+    .social-row a:hover { opacity:.8; text-decoration:none; }
+    .s-fb { background:#1877f2; }
+    .s-li { background:#0a66c2; }
+    .s-yt { background:#ff0000; }
+    .sub-form input {
+      width:100%; padding:7px 10px; border:1px solid var(--bdr);
+      border-radius:3px; font-size:13px; margin-bottom:7px;
+    }
+    .sub-form button {
+      width:100%; background:var(--blue); color:#fff; border:none;
+      padding:8px; border-radius:3px; font-size:13px;
+      font-weight:700; cursor:pointer; transition:background .2s;
+    }
+    .sub-form button:hover { background:var(--dblue); }
+
+    /* FOOTER */
+    footer { background:#1a1a2e; color:#bbb; margin-top:30px; }
+    .ft-links {
+      background:#0d0d1e; padding:10px 20px;
+      display:flex; flex-wrap:wrap; border-bottom:1px solid #2a2a3e;
+    }
+    .ft-links a {
+      color:#8ab; font-size:12px; padding:2px 10px;
+      border-right:1px solid #2a2a3e;
+    }
+    .ft-links a:last-child { border-right:none; }
+    .ft-links a:hover { color:#fff; text-decoration:none; }
+    .ft-main {
+      display:grid; grid-template-columns:2fr 1fr 1fr 1fr; gap:28px;
+      max-width:1400px; margin:0 auto; padding:26px 20px;
+    }
+    .ft-col h4 {
+      font-size:12px; font-weight:700; color:#fff;
+      margin-bottom:11px; border-bottom:1px solid #2a2a3e;
+      padding-bottom:5px; text-transform:uppercase; letter-spacing:.06em;
+    }
+    .ft-col ul { list-style:none; }
+    .ft-col ul li { margin-bottom:5px; }
+    .ft-col ul a { font-size:12px; color:#8ab; }
+    .ft-col ul a:hover { color:#fff; text-decoration:none; }
+    .ft-col p { font-size:12px; line-height:1.75; color:#8ab; margin-bottom:5px; }
+    .ft-logo { font-size:18px; font-weight:700; color:#fff; margin-bottom:7px; }
+    .ft-img { width:100%; margin-top:11px; opacity:.55; }
+    .ft-bottom {
+      text-align:center; padding:11px 20px;
+      font-size:11px; color:#555; border-top:1px solid #2a2a3e;
+    }
+    .ft-bottom a { color:#6a8a9e; }
+
+    /* RESPONSIVE */
+    @media(max-width:960px){
+      .page-body { grid-template-columns:1fr; }
+      .sidebar { order:-1; }
+      .ft-main { grid-template-columns:1fr 1fr; }
+      .dropdown.wide { column-count:1; min-width:210px; }
+    }
+    @media(max-width:600px){
+      .hero-banner h1 { font-size:22px; }
+      .township-grid { grid-template-columns:1fr 1fr; }
+      .ft-main { grid-template-columns:1fr; }
+      .promo-box { flex-direction:column; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- TOP BAR -->
+<div class="topbar">
+  <div class="topbar-left">
+    <a href="tel:+959775204020">📞 +959 775204020</a>
+    <a href="mailto:dpsmap@gmail.com">✉ dpsmap@gmail.com</a>
+  </div>
+  <div class="topbar-right">
+    <a href="https://www.facebook.com/DPSMyanmar" target="_blank" class="s-fb" style="padding:1px 6px;border-radius:3px;">f</a>
+    <a href="https://www.linkedin.com/company/dpsmyanmar/" target="_blank" class="s-li" style="padding:1px 5px;border-radius:3px;">in</a>
+    <a href="https://www.youtube.com/@dpsco.ltd.3105" target="_blank" class="s-yt" style="padding:1px 6px;border-radius:3px;">▶</a>
+    <span class="lang-btn">
+      <img src="https://flagcdn.com/w40/us.png" alt="EN"/> English ▾
+    </span>
+  </div>
+</div>
+
+<!-- NAVBAR -->
+<nav class="navbar">
+  <div class="nav-inner">
+
+    <a class="nav-logo" href="https://dpsmap.com/">
+      <img src="https://dpsmap.com/assets/favicon/favicon-512x512.png" alt="dpsmap logo"/>
+      <div class="nav-logo-text">
+        <div class="t1">DPSMAP.COM</div>
+        <div class="t2">Design Printing Services</div>
+      </div>
+    </a>
+
+    <ul class="nav-links">
+      <li><a href="https://dpsmap.com/">Home</a></li>
+      <li><a href="https://dpsmap.com/pages/about-us/">About Us</a></li>
+      <li>
+        <span class="navspan">Product &amp; Services</span>
+        <div class="dropdown wide">
+          <a href="https://dpsmap.com/yangon/">Yangon Map</a>
+          <a href="https://dpsmap.com/myanmar/">Myanmar Map</a>
+          <a href="https://dpsmap.com/mandalay/">Mandalay Map</a>
+          <a href="https://dpsmap.com/naypyitaw/">Naypyitaw Map</a>
+          <a href="https://dpsmap.com/pyinmana/pyinmana.shtml">Pyinmana Map</a>
+          <a href="https://dpsmap.com/bago/">Bago Map</a>
+          <a href="https://dpsmap.com/districts/">District</a>
+          <a href="https://dpsmap.com/pages/map-download/">Free Download Maps</a>
+          <a href="https://dpsmap.com/1sqft/">1 SQFT</a>
+          <a href="https://dpsmap.com/mapplotting.php">Map Plotting</a>
+          <a href="https://myanmar.dpsmap.com/">Printing Service</a>
+          <a href="https://dpsmap.com/gis/">GIS Map</a>
+          <a href="https://dpsmap.com/tracking/">Tracking</a>
+          <a href="https://dpsmap.com/website-services/">Website Service By DPS</a>
+        </div>
+      </li>
+      <li>
+        <span class="navspan">Locations</span>
+        <div class="dropdown">
+          <a href="https://address.dpsmap.com/login.php">Address DPS Map</a>
+          <a href="https://dpsmap.com/industrial/">Industrial</a>
+          <a href="https://dpsmap.com/districts/">Districts</a>
+        </div>
+      </li>
+      <li><a href="https://shop.dpsmap.com/">Shop</a></li>
+      <li><a href="https://dpsmap.com/contact/">Contact Us</a></li>
+    </ul>
+
+    <div class="nav-order">
+      <a href="https://eshop.dpsmap.com/">Order Book!</a>
+    </div>
+  </div>
+</nav>
+
+<!-- BREADCRUMB -->
+<div class="breadcrumb">
+  <a href="https://dpsmap.com/">Home</a>
+  <span>|</span>
+  <a href="https://dpsmap.com/yangon/">Yangon</a>
+</div>
+
+<!-- HERO -->
+<div class="hero-banner">
+  <h1>The Map Of <span>Yangon</span></h1>
+  <p>Myanmar's most comprehensive street directory — free to download. Your ultimate guide to Yangon's townships, landmarks &amp; addresses.</p>
+  <div class="hero-btns">
+    <a href="https://dpsmap.com/pages/map-download/" class="btn btn-gold">📥 Free Map Download</a>
+    <a href="https://dpsmap.com/yangon/township/login.php" class="btn btn-white">Login</a>
+    <a href="https://dpsmap.com/yangon/eomap/index.php" class="btn btn-white">YMP_EO Map</a>
+  </div>
+  <div class="hero-map-img">
+    <img src="https://dpsmap.com/assets/images/yangon/yangon.jpg" alt="Yangon Map by DPS"/>
+  </div>
+</div>
+
+<!-- PAGE BODY -->
+<div class="page-body">
+
+  <!-- MAIN -->
+  <main>
+
+    <div class="info-block">
+      <strong>Yangon</strong> (formerly Rangoon) is the former capital city of Myanmar aka Burma. Yangon covers 600 sq. Kilometers and is in the southern delta region at the confluence of Bago River and Hlaing River and is 25 miles (40 km) north of the Gulf of Martaban of the Andaman Sea. Yangon was founded as Dagon in the early 11th century (c. 1028–1043) — a fascinating city that housed a majority of Bamar people and Golden pagodas, colonial buildings and influenced by India and Chinese cultures. If you are looking for a guide to explore the best of Yangon, look no further than <strong>DPS Map of Yangon</strong>.
+    </div>
+
+    <a href="https://dpsmap.com/mapplotting.shtml">
+      <img src="https://dpsmap.com/assets/images/map-ads.png" alt="Map Ads" style="width:100%;border:1px solid #ddd;margin:4px 0;"/>
+    </a>
+
+    <div class="dl-box">
+      <h3>Yangon Map — Free Download (PDF)</h3>
+      <p style="font-size:13px;color:#555;margin-bottom:9px;">DPS offers a Free download of its Yangon Guide Map in PDF format for individuals. Commercial use requires written permission from DPS.</p>
+      <ol>
+        <li>Press <strong>Download</strong> below</li>
+        <li>Complete the form and press submit</li>
+        <li>You will receive the download link via email</li>
+      </ol>
+      <a href="https://dpsmap.com/pages/map-download/" class="dl-btn">📥 Download Yangon Map</a>
+    </div>
+
+    <!-- Township Map Book Promo -->
+    <div class="promo-box">
+      <a href="https://yangontownshipmapbook.dpsmap.com/">
+        <img src="https://dpsmap.com/assets/images/crop%20ygn.jpg" alt="Yangon Township Map Book 2025"/>
+      </a>
+      <div>
+        <h3><a href="https://yangontownshipmapbook.dpsmap.com/">Yangon Township Map Book (2025) — Available Now!</a></h3>
+        <p><strong>The only officially recognized Yangon Map Book in Myanmar</strong> distributed nationwide. Features exclusive Discount &amp; Gift Vouchers for businesses.</p>
+        <p>
+          <span class="price-tag">27,000 MMK</span>
+          <span class="price-old">35,000 MMK</span>
+          &nbsp;<small style="color:var(--red);">(Promo until 2026 Jan 15)</small>
+        </p>
+        <a href="https://yangontownshipmapbook.dpsmap.com/" class="btn btn-gold" style="margin-top:8px;font-size:13px;padding:7px 16px;">Learn More →</a>
+      </div>
+    </div>
+
+    <!-- Township Map Book banner -->
+    <a href="https://yangontownshipmapbook.dpsmap.com/">
+      <img src="https://dpsmap.com/assets/images/YgnTwonship.png" alt="Yangon Township Map Book" style="width:100%;border:1px solid #ddd;margin:6px 0;"/>
+    </a>
+
+    <!-- 33 Townships -->
+    <h2 class="sec-h2">33 Township Maps — 2022 Districts Update</h2>
+    <p style="font-size:13px;color:#555;margin-bottom:10px;">The following 33 Township Maps include the recent 2022-Districts update. <a href="#">မြန်မာဘာသာဖြင့် ကြည့်ရန်</a></p>
+
+    <div class="township-grid">
+      <a href="https://dpsmap.com/yangon/#ahlone">Ahlone [Ahlone District]</a>
+      <a href="https://dpsmap.com/yangon/#bahan">Bahan [Kamayut District]</a>
+      <a href="https://dpsmap.com/yangon/#botataung">Botataung [Botataung District]</a>
+      <a href="https://dpsmap.com/yangon/#dagon-seikkan">Dagon Myothit Seikkan [Dagon Myothit District]</a>
+      <a href="https://dpsmap.com/yangon/#dagon">Dagon [Kyauktada District]</a>
+      <a href="https://dpsmap.com/yangon/#dala">Dala [Twantay District]</a>
+      <a href="https://dpsmap.com/yangon/#dawbon">Dawbon [Botataung District]</a>
+      <a href="https://dpsmap.com/yangon/#east-dagon">East Dagon [Dagon Myothit District]</a>
+      <a href="https://dpsmap.com/yangon/#hlaing">Hlaing [Mayangon District]</a>
+      <a href="https://dpsmap.com/yangon/#hlaingthaya-east">East Hlaingthaya [Insein District]</a>
+      <a href="https://dpsmap.com/yangon/#hlaingthaya-west">West Hlaingthaya [Insein District]</a>
+      <a href="https://dpsmap.com/yangon/#insein">Insein [Insein District]</a>
+      <a href="https://dpsmap.com/yangon/#kamayut">Kamayut [Kamayut District]</a>
+      <a href="https://dpsmap.com/yangon/#kyauktada">Kyauktada [Kyauktada District]</a>
+      <a href="https://dpsmap.com/yangon/#kyeemyindaing">Kyeemyindaing [Ahlone District]</a>
+      <a href="https://dpsmap.com/yangon/#lanmadaw">Lanmadaw [Kyauktada District]</a>
+      <a href="https://dpsmap.com/yangon/#latha">Latha [Kyauktada District]</a>
+      <a href="https://dpsmap.com/yangon/#mayangon">Mayangon [Mayangon District]</a>
+      <a href="https://dpsmap.com/yangon/#mingala-taungnyunt">Mingala Taungnyunt [Botataung District]</a>
+      <a href="https://dpsmap.com/yangon/#mingaladon">Mingaladon [Mingaladon District]</a>
+      <a href="https://dpsmap.com/yangon/#north-dagon">North Dagon [Dagon Myothit District]</a>
+      <a href="https://dpsmap.com/yangon/#north-okkalapa">North Okkalapa [Mayangon District]</a>
+      <a href="https://dpsmap.com/yangon/#pabedan">Pabedan [Kyauktada District]</a>
+      <a href="https://dpsmap.com/yangon/#pazundaung">Pazundaung [Botataung District]</a>
+      <a href="https://dpsmap.com/yangon/#sanchaung">Sanchaung [Ahlone District]</a>
+      <a href="https://dpsmap.com/yangon/#seikkyi">Seikkyi Kanaungto [Twantay District]</a>
+      <a href="https://dpsmap.com/yangon/#shwepyitha">Shwepyitha [Mingaladon District]</a>
+      <a href="https://dpsmap.com/yangon/#south-dagon">South Dagon [Dagon Myothit District]</a>
+      <a href="https://dpsmap.com/yangon/#south-okkalapa">South Okkalapa [Thingangyun District]</a>
+      <a href="https://dpsmap.com/yangon/#tamwe">Tamwe [Thingangyun District]</a>
+      <a href="https://dpsmap.com/yangon/#thaketa">Thaketa [Botataung District]</a>
+      <a href="https://dpsmap.com/yangon/#thingangyun">Thingangyun [Thingangyun District]</a>
+      <a href="https://dpsmap.com/yangon/#yankin">Yankin [Thingangyun District]</a>
+    </div>
+
+    <!-- Township Photos -->
+    <h2 class="sec-h2">Township Maps of Yangon (ရန်ကုန်မြို့၏မြေပုံများ)</h2>
+    <div class="photo-grid">
+      <div class="photo-grid-item"><img src="https://dpsmap.com/assets/images/yangon/ahlone.jpg" alt="Ahlone"/><span>Ahlone</span></div>
+      <div class="photo-grid-item"><img src="https://dpsmap.com/assets/images/yangon/bahan.jpg" alt="Bahan"/><span>Bahan</span></div>
+      <div class="photo-grid-item"><img src="https://dpsmap.com/assets/images/yangon/dagon.jpg" alt="Dagon"/><span>Dagon</span></div>
+      <div class="photo-grid-item"><img src="https://dpsmap.com/assets/images/yangon/dagon-seikkan.jpg" alt="Dagon Seikkan"/><span>Dagon Seikkan</span></div>
+      <div class="photo-grid-item"><img src="https://dpsmap.com/assets/images/yangon/daw-bon.jpg" alt="Dawbon"/><span>Dawbon</span></div>
+      <div class="photo-grid-item"><img src="https://dpsmap.com/assets/images/yangon/east-dagon.jpg" alt="East Dagon"/><span>East Dagon</span></div>
+      <div class="photo-grid-item"><img src="https://dpsmap.com/assets/images/yangon/hlaing-tharyar_east.jpg" alt="Hlaingtharyar E"/><span>Hlaingtharyar (E)</span></div>
+      <div class="photo-grid-item"><img src="https://dpsmap.com/assets/images/yangon/hlaing-tharyar_west.jpg" alt="Hlaingtharyar W"/><span>Hlaingtharyar (W)</span></div>
+      <div class="photo-grid-item"><img src="https://dpsmap.com/assets/images/yangon/kamaryut.jpg" alt="Kamaryut"/><span>Kamaryut</span></div>
+      <div class="photo-grid-item"><img src="https://dpsmap.com/assets/images/yangon/kyauk-tada.jpg" alt="Kyauktada"/><span>Kyauktada</span></div>
+      <div class="photo-grid-item"><img src="https://dpsmap.com/assets/images/yangon/kyi-myin-daing.jpg" alt="Kyeemyindaing"/><span>Kyeemyindaing</span></div>
+      <div class="photo-grid-item"><img src="https://dpsmap.com/assets/images/yangon/lanmadaw.jpg" alt="Lanmadaw"/><span>Lanmadaw</span></div>
+      <div class="photo-grid-item"><img src="https://dpsmap.com/assets/images/yangon/latha.jpg" alt="Latha"/><span>Latha</span></div>
+      <div class="photo-grid-item"><img src="https://dpsmap.com/assets/images/yangon/mayangone.jpg" alt="Mayangon"/><span>Mayangon</span></div>
+      <div class="photo-grid-item"><img src="https://dpsmap.com/assets/images/yangon/mingalardon.jpg" alt="Mingaladon"/><span>Mingaladon</span></div>
+      <div class="photo-grid-item"><img src="https://dpsmap.com/assets/images/yangon/north-dagon.jpg" alt="North Dagon"/><span>North Dagon</span></div>
+      <div class="photo-grid-item"><img src="https://dpsmap.com/assets/images/yangon/north-okkalapa.jpg" alt="North Okkalapa"/><span>North Okkalapa</span></div>
+      <div class="photo-grid-item"><img src="https://dpsmap.com/assets/images/yangon/pabedan.jpg" alt="Pabedan"/><span>Pabedan</span></div>
+      <div class="photo-grid-item"><img src="https://dpsmap.com/assets/images/yangon/sanchaung.jpg" alt="Sanchaung"/><span>Sanchaung</span></div>
+      <div class="photo-grid-item"><img src="https://dpsmap.com/assets/images/yangon/shwe-pyi-thar.jpg" alt="Shwepyitha"/><span>Shwepyitha</span></div>
+      <div class="photo-grid-item"><img src="https://dpsmap.com/assets/images/yangon/south-dagon.jpg" alt="South Dagon"/><span>South Dagon</span></div>
+      <div class="photo-grid-item"><img src="https://dpsmap.com/assets/images/yangon/tarmwe.jpg" alt="Tamwe"/><span>Tamwe</span></div>
+      <div class="photo-grid-item"><img src="https://dpsmap.com/assets/images/yangon/thaketa.jpg" alt="Thaketa"/><span>Thaketa</span></div>
+      <div class="photo-grid-item"><img src="https://dpsmap.com/assets/images/yangon/thingangyun.jpg" alt="Thingangyun"/><span>Thingangyun</span></div>
+      <div class="photo-grid-item"><img src="https://dpsmap.com/assets/images/yangon/yankin.jpg" alt="Yankin"/><span>Yankin</span></div>
+      <div class="photo-grid-item"><img src="https://dpsmap.com/assets/images/yangon/south-okkalapa.jpg" alt="South Okkalapa"/><span>South Okkalapa</span></div>
+      <div class="photo-grid-item"><img src="https://dpsmap.com/assets/images/yangon/thanlyin.jpg" alt="Thanlyin"/><span>Thanlyin</span></div>
+      <div class="photo-grid-item"><img src="https://dpsmap.com/assets/images/yangon/botahtaung.jpg" alt="Botataung"/><span>Botataung</span></div>
+      <div class="photo-grid-item"><img src="https://dpsmap.com/assets/images/yangon/dala.jpg" alt="Dala"/><span>Dala</span></div>
+      <div class="photo-grid-item"><img src="https://dpsmap.com/assets/images/yangon/hlaing.jpg" alt="Hlaing"/><span>Hlaing</span></div>
+      <div class="photo-grid-item"><img src="https://dpsmap.com/assets/images/yangon/mingalar-taung-nyunt.jpg" alt="Mingalar T.N."/><span>Mingalar T.N.</span></div>
+      <div class="photo-grid-item"><img src="https://dpsmap.com/assets/images/yangon/pazundaung.jpg" alt="Pazundaung"/><span>Pazundaung</span></div>
+      <div class="photo-grid-item"><img src="https://dpsmap.com/assets/images/yangon/seikkan.jpg" alt="Seikkan"/><span>Seikkan</span></div>
+      <div class="photo-grid-item"><img src="https://dpsmap.com/assets/images/yangon/seikkyi-khanaungto.jpg" alt="Seikkyi"/><span>Seikkyi</span></div>
+      <div class="photo-grid-item"><img src="https://dpsmap.com/assets/images/yangon/insein.jpg" alt="Insein"/><span>Insein</span></div>
+    </div>
+
+    <!-- District Map -->
+    <h2 class="sec-h2">Yangon District Map</h2>
+    <div style="text-align:center;margin:14px 0;">
+      <a href="https://dpsmap.com/files/yangon/YGN_New_DT.pdf">
+        <img src="https://dpsmap.com/yangon/images/districtsofYangon.jpg" alt="Yangon District Map" style="max-width:580px;border:2px solid var(--bdr);"/>
+      </a>
+      <p style="font-size:12px;color:#888;margin-top:5px;">Click to download Yangon District Map PDF</p>
+    </div>
+
+    <!-- Ward Map -->
+    <h3 class="sec-h3">No.1 Ward Map of Pazundaung Township</h3>
+    <div style="text-align:center;margin:10px 0;">
+      <img src="https://dpsmap.com/yangon/images/pazundaung_ward.png" alt="Pazundaung Ward Map" style="max-width:100%;border:1px solid var(--bdr);"/>
+    </div>
+
+    <!-- Form 105 promo -->
+    <a href="https://dpsmap.com/form105/" style="display:block;margin:18px 0;">
+      <img src="https://dpsmap.com/assets/images/bg-arts/about_map_update.webp" alt="Form 105 Land Tenure" style="width:100%;border:1px solid var(--bdr);"/>
+    </a>
+
+  </main>
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+
+    <div class="sb-banner">
+      <a href="https://dpsmap.com/mapplotting.shtml">
+        <img src="https://dpsmap.com/assets/images/map-ads.png" alt="Map Plotting Service"/>
+      </a>
+    </div>
+
+    <div class="sb-widget">
+      <div class="sb-title">Free Map Download</div>
+      <div class="sb-body">
+        <ul class="sb-links">
+          <li><a href="https://yangontownshipmapbook.dpsmap.com/">Yangon Township Map Book</a></li>
+          <li><a href="https://dpsmap.com/myanmar/#en">Myanmar Map (ENG)</a></li>
+          <li><a href="https://dpsmap.com/myanmar/#mm">Myanmar Map (MM)</a></li>
+          <li><a href="https://dpsmap.com/mandalay/">Mandalay Map</a></li>
+          <li><a href="https://dpsmap.com/pyinoolwin/">Pyinoolwin Map</a></li>
+          <li><a href="https://dpsmap.com/amarapura/">Amarapura Map</a></li>
+          <li><a href="https://dpsmap.com/taunggyi/">Taunggyi Map</a></li>
+          <li><a href="https://dpsmap.com/sittwe/">Sittwe Map</a></li>
+          <li><a href="https://shop.dpsmap.com/">Shop Map</a></li>
+          <li><a href="https://dpsmap.com/mon/">Mon Map</a></li>
+          <li><a href="https://dpsmap.com/touristmap/">Tourist Map</a></li>
+          <li><a href="https://dpsmap.com/kachin/">Kachin Map</a></li>
+          <li><a href="https://dpsmap.com/kayah/">Kayah Map</a></li>
+          <li><a href="https://dpsmap.com/shan/">Shan Map</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="sb-widget">
+      <div class="sb-title">More Maps</div>
+      <div class="sb-body">
+        <ul class="sb-links">
+          <li><a href="https://flood.firetire.net/?ll=16.8059,96.1628&zoom=10&m=5">Flood Simulation</a></li>
+          <li><a href="https://dpsmap.com/1sqft/">1SQFT Map</a></li>
+          <li><a href="https://dpsmap.com/bago/">Bago Map</a></li>
+          <li><a href="https://dpsmap.com/yangon/">Yangon Map</a></li>
+          <li><a href="https://dpsmap.com/naypyitaw/">Naypyitaw Map</a></li>
+          <li><a href="https://dpsmap.com/bagan/">Bagan Map</a></li>
+          <li><a href="https://dpsmap.com/mrauku/">Mrauk-U Map</a></li>
+          <li><a href="https://dpsmap.com/mawlamying/">Mawlamyaing Map</a></li>
+          <li><a href="https://dpsmap.com/inlay/">Inlay Map</a></li>
+          <li><a href="https://dpsmap.com/kyaiktiyo/">Kyaiktiyo Map</a></li>
+          <li><a href="https://dpsmap.com/magway/">Magway Map</a></li>
+          <li><a href="https://dpsmap.com/rakhine/">Rakhine Map</a></li>
+          <li><a href="https://dpsmap.com/ayeyarwaddy/">Ayeyarwaddy Map</a></li>
+          <li><a href="https://dpsmap.com/chin/">Chin Map</a></li>
+          <li><a href="https://dpsmap.com/sagaing/">Sagaing Map</a></li>
+          <li><a href="https://dpsmap.com/enchantingmyanmar/">Enchanting Myanmar</a></li>
+          <li><a href="https://dpsmap.com/businesslist/">Business List</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="sb-widget">
+      <div class="sb-title">GIS &amp; Services</div>
+      <div class="sb-body">
+        <ul class="sb-links">
+          <li><a href="https://dpsmap.com/1sqft/">1SQFT Map</a></li>
+          <li><a href="https://dpsmap.com/populationmap/">Population Map</a></li>
+          <li><a href="https://dpsmap.com/industrial/">Industrial Zone Map</a></li>
+          <li><a href="https://dpsmap.com/administrative-boundaries/">Administrative Boundaries</a></li>
+          <li><a href="https://dpsmap.com/form105/">Form (105) / Form (7) Land</a></li>
+          <li><a href="https://dpsmap.com/pages/privacy-and-policy/">Privacy &amp; Policy</a></li>
+          <li><a href="https://dpsmap.com/valuedclients/">Our Valued Clients</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="sb-widget">
+      <div class="sb-title">Office Address</div>
+      <div class="sb-body contact-info">
+        <p>Rm:307, Yae Kyaw Complex,<br/>Yae Kyaw Road, Pazundaung Township,<br/>Yangon, Myanmar (Burma)</p>
+        <p><a href="tel:+959774204020">+95(09)774204020</a><br/><a href="tel:+959775204020">+95(09)775204020</a></p>
+        <p><a href="mailto:dpsmap@gmail.com">dpsmap@gmail.com</a><br/><a href="mailto:dm@dpsmap.com">dm@dpsmap.com</a></p>
+        <div class="social-row">
+          <a href="https://www.facebook.com/DPSMyanmar" class="s-fb">f</a>
+          <a href="https://www.linkedin.com/company/dpsmyanmar/" class="s-li">in</a>
+          <a href="https://www.youtube.com/@dpsco.ltd.3105" class="s-yt">▶</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="sb-widget">
+      <div class="sb-title">Subscribe Here</div>
+      <div class="sb-body">
+        <p style="font-size:12px;color:#666;margin-bottom:9px;">By entering your email, you will receive the latest updates, offers, and features about our Maps.</p>
+        <div class="sub-form">
+          <input type="email" placeholder="Your email address"/>
+          <button type="button" onclick="this.textContent='✓ Subscribed!';this.style.background='#27ae60'">Subscribe</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="sb-banner" style="margin-top:6px;">
+      <a href="https://dpsmap.com/">
+        <img src="https://dpsmap.com/assets/images/OfficalDPS QR.png" alt="DPS Official QR"/>
+      </a>
+    </div>
+
+  </aside>
+</div><!-- /page-body -->
+
+
+<!-- FOOTER -->
+<footer>
+  <div class="ft-links">
+    <a href="https://dpsmap.com/yangon/">Yangon Map</a>
+    <a href="https://dpsmap.com/myanmar/">Myanmar Map</a>
+    <a href="https://dpsmap.com/mandalay/">Mandalay Map</a>
+    <a href="https://dpsmap.com/naypyitaw/">Naypyitaw Map</a>
+    <a href="https://dpsmap.com/bago/">Bago Map</a>
+    <a href="https://dpsmap.com/bagan/">Bagan Map</a>
+    <a href="https://dpsmap.com/1sqft/">1 SQFT</a>
+    <a href="https://dpsmap.com/mapplotting.php">Map Plotting</a>
+    <a href="https://dpsmap.com/printing-services/">Printing Service</a>
+    <a href="https://dpsmap.com/gis/">GIS Map</a>
+    <a href="https://dpsmap.com/tracking/">Tracking</a>
+    <a href="https://dpsmap.com/website-services/">Website Service</a>
+    <a href="https://dpsmap.com/pages/map-download/">Free Downloads</a>
+    <a href="https://address.dpsmap.com/login.php">Address.dpsmap</a>
+    <a href="https://dpsmap.com/districts/">District</a>
+    <a href="https://dpsmap.com/industrial/">Industrial</a>
+  </div>
+
+  <div class="ft-main">
+    <div class="ft-col">
+      <div class="ft-logo">DPSMAP.COM</div>
+      <p>Design Printing Services Co. Ltd.</p>
+      <p>Rm:307, Yae Kyaw Complex, Yae Kyaw Road,<br/>Pazundaung Township, Yangon, Myanmar (Burma)</p>
+      <p>📞 <a href="tel:+959774204020">+95(09)774204020</a></p>
+      <p>📞 <a href="tel:+959775204020">+95(09)775204020</a></p>
+      <p>✉ <a href="mailto:dpsmap@gmail.com">dpsmap@gmail.com</a></p>
+      <p>✉ <a href="mailto:dm@dpsmap.com">dm@dpsmap.com</a></p>
+      <div class="social-row" style="margin-top:11px;">
+        <a href="https://www.facebook.com/DPSMyanmar" class="s-fb">f</a>
+        <a href="https://www.linkedin.com/company/dpsmyanmar/" class="s-li">in</a>
+        <a href="https://www.youtube.com/@dpsco.ltd.3105" class="s-yt">▶</a>
+      </div>
+      <img src="https://dpsmap.com/assets/images/footer.jpg" alt="" class="ft-img"/>
+    </div>
+
+    <div class="ft-col">
+      <h4>Maps</h4>
+      <ul>
+        <li><a href="https://dpsmap.com/yangon/">Yangon Map</a></li>
+        <li><a href="https://dpsmap.com/myanmar/">Myanmar Map</a></li>
+        <li><a href="https://dpsmap.com/mandalay/">Mandalay Map</a></li>
+        <li><a href="https://dpsmap.com/naypyitaw/">Naypyitaw Map</a></li>
+        <li><a href="https://dpsmap.com/bago/">Bago Map</a></li>
+        <li><a href="https://dpsmap.com/bagan/">Bagan Map</a></li>
+        <li><a href="https://dpsmap.com/mrauku/">Mrauk-U Map</a></li>
+        <li><a href="https://dpsmap.com/inlay/">Inlay Map</a></li>
+        <li><a href="https://dpsmap.com/enchantingmyanmar/">Enchanting Myanmar</a></li>
+        <li><a href="https://dpsmap.com/pages/map-download/">Free Downloads</a></li>
+      </ul>
+    </div>
+
+    <div class="ft-col">
+      <h4>Services</h4>
+      <ul>
+        <li><a href="https://dpsmap.com/gis/">GIS Map</a></li>
+        <li><a href="https://dpsmap.com/1sqft/">1 SQFT Mapping</a></li>
+        <li><a href="https://dpsmap.com/mapplotting.php">Map Plotting</a></li>
+        <li><a href="https://myanmar.dpsmap.com/">Printing Service</a></li>
+        <li><a href="https://dpsmap.com/tracking/">Tracking</a></li>
+        <li><a href="https://dpsmap.com/website-services/">Website Service</a></li>
+        <li><a href="https://dpsmap.com/districts/">District Maps</a></li>
+        <li><a href="https://dpsmap.com/industrial/">Industrial Zone</a></li>
+        <li><a href="https://dpsmap.com/form105/">Form 105 / Form 7</a></li>
+        <li><a href="https://dpsmap.com/valuedclients/">Our Clients</a></li>
+      </ul>
+    </div>
+
+    <div class="ft-col">
+      <h4>Company</h4>
+      <ul>
+        <li><a href="https://dpsmap.com/pages/about-us/">About Us</a></li>
+        <li><a href="https://shop.dpsmap.com/">Shop</a></li>
+        <li><a href="https://eshop.dpsmap.com/">Order Book</a></li>
+        <li><a href="https://address.dpsmap.com/login.php">Address Database</a></li>
+        <li><a href="https://dpsmap.com/contact/">Contact Us</a></li>
+        <li><a href="https://dpsmap.com/pages/privacy-and-policy/">Privacy &amp; Policy</a></li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="ft-bottom">
+    © 2024 Design Printing Services Co. Ltd. All rights reserved. | Powered by DPS Map |
+    Updated by AMO(02.Nov.2023) with ATP, AMO(12.Dec.2024) with
+    <a href="https://github.com/Ch4Rmn">LHK</a> |
+    Version <a href="https://github.com/dpsmap/dpsmap.com">0.14(2.9.2025)</a>
+  </div>
+</footer>
+
+</body>
+</html>
 
